@@ -16,11 +16,10 @@ Writes the files a project owns. Run it once after adding ci/ as a subtree,
 and again only when a pull changes a template.
 
   --force        replace what it is allowed to replace: the hook config and
-                 .github/.  It never replaces the Makefile, config/ci.toml,
-                 .gitignore or .pi/ai-git-commit.json, because project targets
-                 belong in config/targets.mk, the config and the message style
-                 are the project's alone, and an ignore file usually lists
-                 paths ci knows nothing about.  It
+                 .github/.  It never replaces the Makefile, config/ci.toml or
+                 .gitignore, because project targets belong in
+                 config/targets.mk, the config is the project's alone, and an
+                 ignore file usually lists paths ci knows nothing about.  It
                  also takes over the git hooks when the project has its own.
                  It refuses to replace a file with uncommitted changes; stash
                  or commit them first
@@ -34,9 +33,6 @@ What it writes, and what to do with each:
   config/ci.toml            the layers, class profiles and budgets this
                             project claims; every knob of ci/config.toml can
                             be overridden there too
-  .pi/ai-git-commit.json    the project's own commit-message style notes;
-                            no hook reads them. ci/commit-message-prompt.md
-                            is the fixed default
   .gitignore                target/, dist/ and CI logs; written only when the
                             project has none
   .gitattributes            line-feed everywhere, so a Windows checkout checks
@@ -105,14 +101,14 @@ write() {
   target=$1
   source=$2
   if [ -e "$target" ] && { [ "$force" = 0 ] || [ "$target" = "Makefile" ] ||
-       [ "$target" = "config/ci.toml" ] || [ "$target" = ".pi/ai-git-commit.json" ]; }; then
+       [ "$target" = "config/ci.toml" ]; }; then
     if cmp -s "$source" "$target"; then
       echo "kept $target (same as the template)"
     else
       changed=$(diff "$source" "$target" | grep -c '^[<>]')
       echo "kept $target (differs from the template by $changed lines)"
       case $target in
-        Makefile|config/ci.toml|.pi/ai-git-commit.json)
+        Makefile|config/ci.toml)
           echo "  this file is the project's once written; --force does not replace it"
           echo "  read the difference with: diff $source $target"
           echo "  take what you want from it; copying it over would drop what is yours" ;;
@@ -147,7 +143,6 @@ cd "$root"
 
 write "Makefile" "$here/templates/Makefile"
 write "config/ci.toml" "$here/templates/ci.toml"
-write ".pi/ai-git-commit.json" "$here/templates/ai-git-commit.json"
 
 if [ -e .gitignore ]; then
   echo "kept .gitignore (exists; bootstrap only writes one when absent)"
@@ -314,11 +309,6 @@ What you can change from here:
                     the Makefile itself is replaced by a pull, so nothing of
                     yours belongs in it
   .github/          add jobs; a pull never touches it
-  .pi/ai-git-commit.json
-                    the project's commit-message style notes. No hook reads
-                    them; rewrite or delete the file to say what this project's
-                    own style is. ci/commit-message-prompt.md is the fixed
-                    default prompt, kept in the suite.
 
 Then keep working: the hooks check the message shape and run lint before a
 commit, and the tests before a push.
