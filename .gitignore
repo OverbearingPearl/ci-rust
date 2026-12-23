@@ -31,4 +31,4 @@ pearl-log.lock
 pearl-state.jsonl
 pearl-*.jsonl.idx
 pearl-*.jsonl.state
-pearl-shell-failures.jsonl
+pearl-round-failures.jsonl
